@@ -21,15 +21,18 @@ public class TestRunService {
     private final TestCaseRepository testCaseRepository;
     private final TestResultRepository testResultRepository;
     private final CacheEvictionService cacheEvictionService;
+    private final NotificationService notificationService;          // NEW: the slow side task (Day 66)
 
     public TestRunService(TestRunRepository testRunRepository,
                           TestCaseRepository testCaseRepository,
                           TestResultRepository testResultRepository,
-                          CacheEvictionService cacheEvictionService) {
+                          CacheEvictionService cacheEvictionService,
+                          NotificationService notificationService) {  // NEW: Spring fills this in automatically
         this.testRunRepository = testRunRepository;
         this.testCaseRepository = testCaseRepository;
         this.testResultRepository = testResultRepository;
         this.cacheEvictionService = cacheEvictionService;
+        this.notificationService = notificationService;             // NEW
     }
 
     @Transactional
@@ -60,6 +63,8 @@ public class TestRunService {
         }
 
         logger.info("Successfully ingested {} results for run id {}", request.getResults().size(), testRun.getId());
+
+        notificationService.notifyRunIngested(testRun.getId(), request.getPipelineName());   // NEW: the slow side task (2 seconds)
 
         return testRun;
     }
