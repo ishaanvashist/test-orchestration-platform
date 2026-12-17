@@ -2,6 +2,7 @@ package dev.ishaan.test_orchestration_platform;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -16,6 +17,7 @@ public class NotificationService {
 
     private final AtomicInteger notificationsSent = new AtomicInteger(0);   // how many finished (Day 65: atomic counter)
 
+    @Async                                                                 // NEW: run on a background thread; the caller doesn't wait
     public void notifyRunIngested(Long runId, String pipelineName) {
         logger.info("NOTIFY START  run {} ({}) on thread {}",
                 runId, pipelineName, Thread.currentThread().getName());    // which thread is doing this work?
