@@ -21,18 +21,18 @@ public class TestRunService {
     private final TestCaseRepository testCaseRepository;
     private final TestResultRepository testResultRepository;
     private final CacheEvictionService cacheEvictionService;
-    private final NotificationService notificationService;          // NEW: the slow side task (Day 66)
+    private final Notifier notifier;                                // Day 74: depends on the "socket" (interface), not one specific class
 
     public TestRunService(TestRunRepository testRunRepository,
                           TestCaseRepository testCaseRepository,
                           TestResultRepository testResultRepository,
                           CacheEvictionService cacheEvictionService,
-                          NotificationService notificationService) {  // NEW: Spring fills this in automatically
+                          Notifier notifier) {                      // Day 74: Spring plugs in whichever class keeps the Notifier promise
         this.testRunRepository = testRunRepository;
         this.testCaseRepository = testCaseRepository;
         this.testResultRepository = testResultRepository;
         this.cacheEvictionService = cacheEvictionService;
-        this.notificationService = notificationService;             // NEW
+        this.notifier = notifier;                                   // Day 74
     }
 
     @Transactional
@@ -64,7 +64,7 @@ public class TestRunService {
 
         logger.info("Successfully ingested {} results for run id {}", request.getResults().size(), testRun.getId());
 
-        notificationService.notifyRunIngested(testRun.getId(), request.getPipelineName());   // NEW: the slow side task (2 seconds)
+        notifier.notifyRunIngested(testRun.getId(), request.getPipelineName());   // Day 74: "some notifier" does the job; this class doesn't know which
 
         return testRun;
     }
