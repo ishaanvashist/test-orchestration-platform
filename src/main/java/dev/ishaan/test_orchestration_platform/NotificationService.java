@@ -11,7 +11,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 // Here it only pretends: it waits 2 seconds, like a slow network call, and writes a log line.
 // Nothing is really sent anywhere.
 // Day 74 (Strategy): this is the "log" strategy. It keeps the Notifier promise.
-@Service
+// Day 75 (Factory): Spring knows this worker by the name "log".
+@Service("log")                                                            // NEW (Day 75): was @Service
 public class NotificationService implements Notifier {                    // NEW (Day 74): keeps the Notifier promise
 
     private static final Logger logger = LoggerFactory.getLogger(NotificationService.class);
