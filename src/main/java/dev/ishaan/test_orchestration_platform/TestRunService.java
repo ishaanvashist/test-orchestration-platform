@@ -2,8 +2,8 @@ package dev.ishaan.test_orchestration_platform;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,21 +22,18 @@ public class TestRunService {
     private final TestCaseRepository testCaseRepository;
     private final TestResultRepository testResultRepository;
     private final CacheEvictionService cacheEvictionService;
-    private final NotifierFactory notifierFactory;                  // Day 75: the "counter" that picks a worker by name
-    private final String channel;                                   // Day 75: which worker to ask for, e.g. "log" or "slack"
+    private final ApplicationEventPublisher eventPublisher;          // Day 76: Spring's "bell" for announcing events
 
     public TestRunService(TestRunRepository testRunRepository,
                           TestCaseRepository testCaseRepository,
                           TestResultRepository testResultRepository,
                           CacheEvictionService cacheEvictionService,
-                          NotifierFactory notifierFactory,                               // Day 75
-                          @Value("${notification.channel:log}") String channel) {        // Day 75: setting "notification.channel"; if missing, use "log"
+                          ApplicationEventPublisher eventPublisher) {   // Day 76: Spring hands this in automatically
         this.testRunRepository = testRunRepository;
         this.testCaseRepository = testCaseRepository;
         this.testResultRepository = testResultRepository;
         this.cacheEvictionService = cacheEvictionService;
-        this.notifierFactory = notifierFactory;
-        this.channel = channel;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -68,8 +65,7 @@ public class TestRunService {
 
         logger.info("Successfully ingested {} results for run id {}", request.getResults().size(), testRun.getId());
 
-        notifierFactory.get(channel)                                                   // Day 75: ask the factory for the worker by name ("log" by default)
-                .notifyRunIngested(testRun.getId(), request.getPipelineName());       // that worker does the job
+        eventPublisher.publishEvent(new RunIngestedEvent(testRun.getId(), request.getPipelineName()));   // Day 76: ring the bell; listeners react
 
         return testRun;
     }
